@@ -25,32 +25,12 @@ curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 |
 kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply --server-side -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 
-# המתנה עד ששרת הממשק של ArgoCD מסיים לעלות
+# המתנה עד ששרת הממשק ובקר ה-ApplicationSet של ArgoCD מסיימים לעלות
 kubectl -n argocd rollout status deployment/argocd-server --timeout=300s
+kubectl -n argocd rollout status deployment/argocd-applicationset-controller --timeout=180s
 
 # חשיפת ממשק הווב של ArgoCD החוצה באמצעות NodePort (פורט 30443 ל-HTTPS)
 kubectl -n argocd patch svc argocd-server -p '{"spec": {"type": "NodePort", "ports": [{"name": "http", "port": 80, "targetPort": 8080, "nodePort": 30080}, {"name": "https", "port": 443, "targetPort": 8080, "nodePort": 30443}]}}'
 
-# הגדרת אפליקציית GitOps שתחבר את ArgoCD לריפוזיטורי שלך עם סנכרון אוטומטי
-cat <<EOF | kubectl apply -f -
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: gitops-app
-  namespace: argocd
-spec:
-  project: default
-  source:
-    repoURL: https://github.com/hshemasian/gitops.git
-    targetRevision: HEAD
-    path: .
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: default
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
-EOF
+# החלת ה-ApplicationSet שסורק את ריפוזיטורי ה-GitOps ומקים אפליקציות אוטומטית
+kubectl apply -n argocd -f https://raw.githubusercontent.com/hshemasian/gitops/main/ApplicationSet/systems-manifests.yaml
