@@ -50,7 +50,7 @@ resource "aws_security_group" "builder_sg" {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.my_ip_cidr]
   }
 
   # תעבורה נכנסת 2: פותח פורט 5001 עבור גישה לאפליקציית ה-Web / Flask שנריץ על השרת
@@ -59,7 +59,7 @@ resource "aws_security_group" "builder_sg" {
     from_port   = 5001
     to_port     = 5001
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.my_ip_cidr]
   }
   # תעבורה נכנסת: גישה לממשק הווב של ArgoCD על פורט NodePort 30443
   ingress {
@@ -67,7 +67,7 @@ resource "aws_security_group" "builder_sg" {
     from_port   = 30443
     to_port     = 30443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.my_ip_cidr]
   }
 }
 
